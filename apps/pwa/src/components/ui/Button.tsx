@@ -3,15 +3,15 @@ import { cn } from '@/lib/cn';
 import { Spinner } from './Spinner';
 
 const VARIANTS = {
-  primary: 'bg-brand-dark text-brand-light hover:bg-[#3d1f14] focus-visible:ring-brand-dark',
+  primary: 'bg-brand-dark text-brand-light hover:bg-brand-dark-hover focus-visible:ring-brand-dark',
   secondary:
-    'bg-brand-light text-brand-dark border border-border hover:bg-[#f0dece] focus-visible:ring-brand-dark',
+    'bg-brand-light text-brand-dark border border-border hover:bg-brand-light-hover focus-visible:ring-brand-dark',
   // Variante sem spec de marca -- mantida como estava (cor e ring próprios),
   // só a cor do ring deixou de vir do padrão genérico do base (que agora
   // varia por variante) para não perder o anel de foco.
   outline:
     'border border-primary-700 text-primary-700 hover:bg-primary-50 focus-visible:ring-primary-500 disabled:border-slate-300 disabled:text-slate-400',
-  danger: 'bg-danger text-white hover:bg-[#a93226] focus-visible:ring-danger',
+  danger: 'bg-danger text-white hover:bg-danger-hover focus-visible:ring-danger',
   ghost: 'bg-transparent text-brand-dark hover:bg-brand-light focus-visible:ring-brand-dark',
 } as const;
 

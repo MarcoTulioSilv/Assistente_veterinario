@@ -22,7 +22,9 @@ const config: Config = {
         },
         brand: {
           dark: '#512B1E',
+          'dark-hover': '#3D1F14',
           light: '#F7E6D6',
+          'light-hover': '#F0DECE',
         },
         surface: {
           DEFAULT: '#FFFFFF',
@@ -33,6 +35,7 @@ const config: Config = {
         border: '#E8D5C4',
         success: '#3D7A4F',
         danger: '#C0392B',
+        'danger-hover': '#A93226',
         warning: '#D4860B',
       },
       fontFamily: {
