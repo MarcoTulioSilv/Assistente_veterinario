@@ -65,7 +65,7 @@ export function Drawer({ open, onClose, title, children, className }: DrawerProp
               type="button"
               onClick={onClose}
               aria-label="Fechar"
-              className="text-text-muted hover:text-text-primary transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-text-muted hover:text-text-primary transition-colors"
             >
               <span aria-hidden="true">&times;</span>
             </button>
