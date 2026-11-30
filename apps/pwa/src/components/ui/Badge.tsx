@@ -4,7 +4,7 @@ const VARIANTS = {
   default: 'bg-brand-light text-brand-dark',
   success: 'bg-green-100 text-success',
   danger: 'bg-red-100 text-danger',
-  warning: 'bg-amber-100 text-warning',
+  warning: 'bg-amber-100 text-amber-800',
   muted: 'bg-surface-alt text-text-muted',
 } as const;
 
