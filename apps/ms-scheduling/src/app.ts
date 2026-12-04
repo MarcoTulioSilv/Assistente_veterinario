@@ -6,6 +6,7 @@ import {
   notFoundHandler,
 } from '@quironequine/shared-middlewares';
 import { healthRouter } from './controllers/health.controller';
+import { geofenceRouter } from './controllers/geofence.controller';
 
 export function createApp(): Express {
   const app = express();
@@ -17,8 +18,9 @@ export function createApp(): Express {
   app.use('/health', healthRouter);
 
   // Rotas protegidas — exigem JWT válido. O router da agenda (`/schedule`,
-  // controllers e schemas Zod) é do Dev 2 e entra aqui.
+  // controllers e schemas Zod) ainda não existe — pendente do Dev 2.
   app.use(authMiddleware);
+  app.use('/geofence', geofenceRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
