@@ -82,6 +82,7 @@ const routes: Array<[string, string]> = [
   ['/api/v1/exams', process.env['MS_CLINICAL_URL'] ?? 'http://localhost:3003'],
   ['/api/v1/vaccinations', process.env['MS_CLINICAL_URL'] ?? 'http://localhost:3003'],
   ['/api/v1/financial', process.env['MS_REPORTING_URL'] ?? 'http://localhost:3006'],
+  ['/api/v1/schedule', process.env['MS_SCHEDULING_URL'] ?? 'http://localhost:3004'],
   ['/api/v1/geofence', process.env['MS_SCHEDULING_URL'] ?? 'http://localhost:3004'],
 ];
 
