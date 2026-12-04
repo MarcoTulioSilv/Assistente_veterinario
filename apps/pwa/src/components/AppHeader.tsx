@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Button } from '@/components/ui';
+import { Button, Modal } from '@/components/ui';
 import { api, clearSession } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { useGeofenceWatcher } from '@/hooks/useGeofenceWatcher';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
   { href: '/appointments', label: 'Atendimentos' },
   { href: '/inventory', label: 'Estoque' },
   { href: '/profile', label: 'Meu perfil' },
+  { href: '/settings', label: 'Configurações' },
 ];
 
 /**
@@ -26,6 +28,7 @@ const NAV_ITEMS = [
 export function AppHeader(): React.ReactElement {
   const pathname = usePathname();
   const router = useRouter();
+  const geofence = useGeofenceWatcher();
 
   function handleLogout(): void {
     // Não espera o resultado: sem rede, o usuário sai do mesmo jeito. O
@@ -38,6 +41,25 @@ export function AppHeader(): React.ReactElement {
 
   return (
     <header className="border-b border-slate-200 bg-white">
+      <Modal
+        open={geofence.askingConsent}
+        onClose={geofence.decline}
+        title="Avisar quando você estiver perto de uma propriedade?"
+      >
+        <p className="text-sm text-slate-600">
+          Com a localização ativada, a QuironEqui pode avisar quando você passar perto de uma
+          propriedade com atendimento pendente ou sem visita há muito tempo. A posição do seu
+          aparelho nunca é enviada ao servidor — só o aviso, quando você já está no local.
+        </p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={geofence.decline}>
+            Agora não
+          </Button>
+          <Button type="button" size="sm" onClick={geofence.accept}>
+            Ativar
+          </Button>
+        </div>
+      </Modal>
       <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <nav className="flex flex-wrap items-center gap-1">
           {NAV_ITEMS.map((item) => {

@@ -30,6 +30,9 @@ import type {
   Vaccination,
   CreateVaccinationDto,
   VaccineBooster,
+  GeofenceSettings,
+  GeofenceTargets,
+  GeofenceHitResult,
 } from '@quironequine/shared-types';
 
 const BASE_URL = process.env['NEXT_PUBLIC_BFF_URL'] ?? 'http://localhost:3000/api/v1';
@@ -332,5 +335,15 @@ export const api = {
     create: (data: CreateVaccinationDto) =>
       request<Vaccination>('/vaccinations', { method: 'POST', body: JSON.stringify(data) }),
     remove: (id: string) => request<void>(`/vaccinations/${id}`, { method: 'DELETE' }),
+  },
+  geofence: {
+    getSettings: () => request<GeofenceSettings>('/geofence/settings'),
+    updateSettings: (data: Partial<GeofenceSettings>) =>
+      request<GeofenceSettings>('/geofence/settings', { method: 'PUT', body: JSON.stringify(data) }),
+    targets: () => request<GeofenceTargets>('/geofence/targets'),
+    // Nunca manda latitude/longitude -- só o id da propriedade em que o
+    // aparelho entrou no raio (a distância é calculada no cliente).
+    hit: (propertyId: string) =>
+      request<GeofenceHitResult>('/geofence/hits', { method: 'POST', body: JSON.stringify({ propertyId }) }),
   },
 };
