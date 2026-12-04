@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Property, Pagination } from '@quironequine/shared-types';
-import { Button, Input, Spinner, useToast } from '@/components/ui';
+import { Button, EmptyState, Input, Skeleton, useToast } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { cn } from '@/lib/cn';
 import { api, ApiClientError, hasSession } from '@/lib/api';
@@ -73,7 +73,7 @@ export default function PropertiesPage(): React.ReactElement {
   return (
     <>
       <AppHeader />
-      <main className="min-h-screen bg-slate-50 p-4 py-10">
+      <main className="min-h-screen bg-surface-alt p-4 py-10">
         <div className="mx-auto w-full max-w-2xl">
           <div className="mb-6 flex items-center justify-between">
             <h1 className="text-xl font-bold text-primary-800">Propriedades</h1>
@@ -106,26 +106,27 @@ export default function PropertiesPage(): React.ReactElement {
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-            {loading ? (
-              <div className="flex justify-center p-10">
-                <Spinner size="lg" />
-              </div>
-            ) : properties.length === 0 ? (
-              <p className="p-8 text-center text-sm text-slate-500">
-                Nenhuma propriedade encontrada{search ? ` para "${search}"` : ''}.
-              </p>
-            ) : (
+          {loading ? (
+            <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
+              <Skeleton lines={5} />
+            </div>
+          ) : properties.length === 0 ? (
+            <EmptyState
+              title={`Nenhuma propriedade encontrada${search ? ` para "${search}"` : ''}`}
+              action={<Button onClick={() => router.push('/properties/new')}>Nova propriedade</Button>}
+            />
+          ) : (
+            <div className="rounded-lg border border-border bg-surface shadow-card">
               <ul>
                 {properties.map((property, index) => (
-                  <li key={property.id} className={cn(index > 0 && 'border-t border-slate-200')}>
+                  <li key={property.id} className={cn(index > 0 && 'border-t border-border')}>
                     <Link
                       href={`/properties/${property.id}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                      className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-slate-900">{property.name}</p>
-                        <p className="truncate text-sm text-slate-500">
+                        <p className="truncate font-medium text-text-primary">{property.name}</p>
+                        <p className="truncate text-sm text-text-muted">
                           {property.city && property.state
                             ? `${property.city} - ${property.state}`
                             : 'Sem endereço cadastrado'}
@@ -145,11 +146,11 @@ export default function PropertiesPage(): React.ReactElement {
                   </li>
                 ))}
               </ul>
-            )}
-          </div>
+            </div>
+          )}
 
           {pagination && pagination.totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
+            <div className="mt-4 flex items-center justify-between text-sm text-text-muted">
               <Button
                 variant="outline"
                 size="sm"

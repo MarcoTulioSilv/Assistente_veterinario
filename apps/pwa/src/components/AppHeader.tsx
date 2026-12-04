@@ -37,7 +37,7 @@ export function AppHeader(): React.ReactElement {
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <nav className="flex flex-wrap items-center gap-1">
           {NAV_ITEMS.map((item) => {
@@ -49,8 +49,8 @@ export function AppHeader(): React.ReactElement {
                 className={cn(
                   'rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
                   active
-                    ? 'bg-primary-50 text-primary-800'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                    ? 'bg-brand-light text-brand-dark'
+                    : 'text-text-muted hover:bg-surface-alt hover:text-text-primary',
                 )}
               >
                 {item.label}

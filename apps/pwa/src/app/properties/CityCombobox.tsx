@@ -84,7 +84,7 @@ export function CityCombobox({ value, onChange, state, error }: CityComboboxProp
   if (fetchFailed) {
     return (
       <div className="flex flex-col gap-1">
-        <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
+        <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
           Cidade
         </label>
         <input
@@ -93,9 +93,11 @@ export function CityCombobox({ value, onChange, state, error }: CityComboboxProp
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={!!error}
           className={cn(
-            'h-10 w-full rounded-md border px-3 text-sm text-slate-900 placeholder:text-slate-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-            error ? 'border-red-500' : 'border-slate-300',
+            'h-10 w-full rounded-md border px-3 text-sm text-text-primary placeholder:text-text-muted',
+            'focus-visible:outline-none focus-visible:ring-2',
+            error
+              ? 'border-danger focus-visible:ring-danger'
+              : 'border-border focus-visible:border-brand-dark focus-visible:ring-brand-dark',
           )}
         />
         <span className="text-sm text-amber-600">
@@ -107,7 +109,7 @@ export function CityCombobox({ value, onChange, state, error }: CityComboboxProp
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
+      <label htmlFor={inputId} className="text-sm font-medium text-text-primary">
         Cidade
       </label>
       <div className="relative">
@@ -128,21 +130,23 @@ export function CityCombobox({ value, onChange, state, error }: CityComboboxProp
           aria-autocomplete="list"
           autoComplete="off"
           className={cn(
-            'h-10 w-full rounded-md border px-3 text-sm text-slate-900 placeholder:text-slate-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+            'h-10 w-full rounded-md border px-3 text-sm text-text-primary placeholder:text-text-muted',
+            'focus-visible:outline-none focus-visible:ring-2',
             'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
-            error ? 'border-red-500' : 'border-slate-300',
+            error
+              ? 'border-danger focus-visible:ring-danger'
+              : 'border-border focus-visible:border-brand-dark focus-visible:ring-brand-dark',
           )}
         />
         {open && !disabled && suggestions.length > 0 && (
-          <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-slate-200 bg-white py-1 shadow-md">
+          <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-md border border-border bg-surface py-1 shadow-card">
             {suggestions.map((city) => (
               <li key={city}>
                 <button
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => selectCity(city)}
-                  className="block w-full px-3 py-1.5 text-left text-sm text-slate-700 hover:bg-primary-50 hover:text-primary-800"
+                  className="block w-full px-3 py-1.5 text-left text-sm text-text-primary hover:bg-brand-light hover:text-brand-dark"
                 >
                   {city}
                 </button>
@@ -156,9 +160,9 @@ export function CityCombobox({ value, onChange, state, error }: CityComboboxProp
           {error}
         </span>
       ) : disabled ? (
-        <span className="text-sm text-slate-500">Selecione o estado primeiro</span>
+        <span className="text-sm text-text-muted">Selecione o estado primeiro</span>
       ) : loading ? (
-        <span className="text-sm text-slate-500">Carregando cidades…</span>
+        <span className="text-sm text-text-muted">Carregando cidades…</span>
       ) : null}
     </div>
   );
