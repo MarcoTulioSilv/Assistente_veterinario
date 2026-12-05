@@ -97,7 +97,7 @@ export default function EditOwnerPage(): React.ReactElement | null {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <Spinner size="lg" />
       </main>
     );
@@ -105,8 +105,8 @@ export default function EditOwnerPage(): React.ReactElement | null {
 
   if (notFound || !owner) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface-alt p-4">
-        <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 text-center shadow-card">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
           <h1 className="text-lg font-semibold text-primary-800">Proprietário não encontrado</h1>
           <Link href="/owners" className="mt-4 inline-block text-sm text-primary-700 hover:underline">
             Voltar para a lista
@@ -117,14 +117,14 @@ export default function EditOwnerPage(): React.ReactElement | null {
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
+    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6">
           <Link href="/owners" className="text-sm text-primary-700 hover:underline">
             &larr; Proprietários
           </Link>
           <h1 className="mt-2 text-xl font-bold text-primary-800">{owner.fullName}</h1>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-sm text-slate-500">
             Status: <strong>{owner.status === 'active' ? 'Ativo' : 'Pendente'}</strong>
           </p>
         </div>

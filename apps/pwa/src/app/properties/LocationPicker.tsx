@@ -118,12 +118,12 @@ export function LocationPicker({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-text-primary">Localização exata</span>
+        <span className="text-sm font-medium text-slate-700">Localização exata</span>
         <Button type="button" variant="ghost" size="sm" onClick={useMyLocation}>
           Usar minha localização
         </Button>
       </div>
-      <div className="h-56 w-full overflow-hidden rounded-md border border-border">
+      <div className="h-56 w-full overflow-hidden rounded-md border border-slate-300">
         <MapContainer
           center={center}
           zoom={value ? 15 : 4}
@@ -151,7 +151,7 @@ export function LocationPicker({
           )}
         </MapContainer>
       </div>
-      <span className="text-sm text-text-muted">
+      <span className="text-sm text-slate-500">
         {searchingCep
           ? 'Buscando o CEP no mapa…'
           : value

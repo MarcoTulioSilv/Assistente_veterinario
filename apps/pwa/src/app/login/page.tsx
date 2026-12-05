@@ -48,12 +48,11 @@ export default function LoginPage(): React.ReactElement {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface-alt p-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 text-center">
-          {/* TODO: substituir pelo SVG da marca quando estiver em public/ — ainda só tem as fontes (ver GRUPO 1 da revisão visual) */}
           <h1 className="text-xl font-bold text-primary-800">Quíron Equine</h1>
-          <p className="mt-1 text-sm text-text-muted">Entre com sua conta para continuar</p>
+          <p className="mt-1 text-sm text-slate-500">Entre com sua conta para continuar</p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

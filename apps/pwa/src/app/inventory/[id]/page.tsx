@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import type { CreateMovementDto, Product, StockMovement, UpdateProductDto } from '@quironequine/shared-types';
-import { Button, Input, Select, Skeleton, Spinner, useToast } from '@/components/ui';
+import { Button, Input, Select, Spinner, useToast } from '@/components/ui';
 import { api, ApiClientError, hasSession } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { formatCentsToBRL, parseBRLToCents, parseOptionalNumber } from '@/lib/money';
@@ -110,10 +110,10 @@ function MovementLedger({ productId, unit, onMovementRecorded }: MovementLedgerP
   }
 
   return (
-    <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6">
-      <h2 className="text-sm font-semibold text-text-primary">Movimentações de estoque</h2>
+    <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-6">
+      <h2 className="text-sm font-semibold text-slate-700">Movimentações de estoque</h2>
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 rounded-md border border-border p-4">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 rounded-md border border-slate-200 p-4">
         <div className="grid grid-cols-2 gap-3">
           <Select
             label="Tipo"
@@ -158,21 +158,21 @@ function MovementLedger({ productId, unit, onMovementRecorded }: MovementLedgerP
       </form>
 
       {loadingMovements ? (
-        <div className="rounded-md border border-border p-3">
-          <Skeleton lines={3} />
+        <div className="flex justify-center p-4">
+          <Spinner />
         </div>
       ) : movements.length === 0 ? (
-        <p className="text-sm text-text-muted">Nenhuma movimentação registrada ainda.</p>
+        <p className="text-sm text-slate-500">Nenhuma movimentação registrada ainda.</p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
+        <ul className="flex flex-col divide-y divide-slate-200 rounded-md border border-slate-200">
           {movements.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
               <div className="min-w-0">
-                <p className="text-text-primary">
+                <p className="text-slate-900">
                   {MOVEMENT_REASON_LABEL[m.reason] ?? m.reason}
                   {m.notes ? ` — ${m.notes}` : ''}
                 </p>
-                <p className="text-xs text-text-muted">{new Date(m.createdAt).toLocaleString('pt-BR')}</p>
+                <p className="text-xs text-slate-500">{new Date(m.createdAt).toLocaleString('pt-BR')}</p>
               </div>
               <span className={cn('shrink-0 font-medium', m.type === 'in' ? 'text-emerald-700' : 'text-red-700')}>
                 {m.type === 'in' ? '+' : '-'}
@@ -268,7 +268,7 @@ export default function EditProductPage(): React.ReactElement | null {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <Spinner size="lg" />
       </main>
     );
@@ -276,8 +276,8 @@ export default function EditProductPage(): React.ReactElement | null {
 
   if (notFound || !product) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface-alt p-4">
-        <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 text-center shadow-card">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
           <h1 className="text-lg font-semibold text-primary-800">Produto não encontrado</h1>
           <Link href="/inventory" className="mt-4 inline-block text-sm text-primary-700 hover:underline">
             Voltar para a lista
@@ -288,14 +288,14 @@ export default function EditProductPage(): React.ReactElement | null {
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
+    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6">
           <Link href="/inventory" className="text-sm text-primary-700 hover:underline">
             &larr; Estoque
           </Link>
           <h1 className="mt-2 text-xl font-bold text-primary-800">{product.name}</h1>
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="mt-1 text-sm text-slate-500">
             {product.quantityInStock} {product.unit} em estoque · Venda: {formatCentsToBRL(product.salePriceCents)}
             {product.pricePerMlCents !== null && (
               <> · {formatCentsToBRL(product.pricePerMlCents)}/ml</>

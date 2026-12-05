@@ -55,15 +55,15 @@ export default function NewProductPage(): React.ReactElement | null {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50">
         <Spinner size="lg" />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
+    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6">
           <Link href="/inventory" className="text-sm text-primary-700 hover:underline">
             &larr; Estoque

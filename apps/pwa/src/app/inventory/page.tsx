@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Pagination, Product, ProductCategory } from '@quironequine/shared-types';
-import { Button, EmptyState, Input, Skeleton, useToast } from '@/components/ui';
+import { Button, Input, Spinner, useToast } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { cn } from '@/lib/cn';
 import { formatCentsToBRL } from '@/lib/money';
@@ -75,7 +75,7 @@ export default function InventoryPage(): React.ReactElement {
   return (
     <>
       <AppHeader />
-      <main className="min-h-screen bg-surface-alt p-4 py-10">
+      <main className="min-h-screen bg-slate-50 p-4 py-10">
         <div className="mx-auto w-full max-w-2xl">
           <div className="mb-6 flex items-center justify-between">
             <h1 className="text-xl font-bold text-primary-800">Estoque</h1>
@@ -108,27 +108,26 @@ export default function InventoryPage(): React.ReactElement {
             </div>
           </div>
 
-          {loading ? (
-            <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
-              <Skeleton lines={5} />
-            </div>
-          ) : products.length === 0 ? (
-            <EmptyState
-              title={`Nenhum produto encontrado${search ? ` para "${search}"` : ''}`}
-              action={<Button onClick={() => router.push('/inventory/new')}>Novo produto</Button>}
-            />
-          ) : (
-            <div className="rounded-lg border border-border bg-surface shadow-card">
+          <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
+            {loading ? (
+              <div className="flex justify-center p-10">
+                <Spinner size="lg" />
+              </div>
+            ) : products.length === 0 ? (
+              <p className="p-8 text-center text-sm text-slate-500">
+                Nenhum produto encontrado{search ? ` para "${search}"` : ''}.
+              </p>
+            ) : (
               <ul>
                 {products.map((product, index) => (
-                  <li key={product.id} className={cn(index > 0 && 'border-t border-border')}>
+                  <li key={product.id} className={cn(index > 0 && 'border-t border-slate-200')}>
                     <Link
                       href={`/inventory/${product.id}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-surface-alt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
+                      className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-text-primary">{product.name}</p>
-                        <p className="truncate text-sm text-text-muted">
+                        <p className="truncate font-medium text-slate-900">{product.name}</p>
+                        <p className="truncate text-sm text-slate-500">
                           {product.quantityInStock} {product.unit} em estoque ·{' '}
                           {formatCentsToBRL(product.salePriceCents)}
                         </p>
@@ -149,11 +148,11 @@ export default function InventoryPage(): React.ReactElement {
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            )}
+          </div>
 
           {pagination && pagination.totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm text-text-muted">
+            <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
               <Button
                 variant="outline"
                 size="sm"
