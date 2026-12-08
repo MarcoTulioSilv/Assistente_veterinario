@@ -49,15 +49,15 @@ export default function NewOwnerPage(): React.ReactElement {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
         <Spinner size="lg" />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
         <div className="mb-6">
           <Link href="/owners" className="text-sm text-primary-700 hover:underline">
             &larr; Proprietários

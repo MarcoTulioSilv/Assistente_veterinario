@@ -14,7 +14,7 @@ import type { PropertyFormValues } from '../schema';
 // direto -- só pode existir no client (mesmo padrão de properties/new/page.tsx).
 const LocationPicker = dynamic(
   () => import('../map-config').then((m) => m.ActiveLocationPicker),
-  { ssr: false, loading: () => <div className="h-56 animate-pulse rounded-md bg-slate-100" /> },
+  { ssr: false, loading: () => <div className="h-56 animate-pulse rounded-md bg-brand-light" /> },
 );
 
 type Coords = { latitude: number; longitude: number };
@@ -113,7 +113,7 @@ export default function EditPropertyPage(): React.ReactElement | null {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
         <Spinner size="lg" />
       </main>
     );
@@ -121,8 +121,8 @@ export default function EditPropertyPage(): React.ReactElement | null {
 
   if (notFound || !property) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt p-4">
+        <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 text-center shadow-card">
           <h1 className="text-lg font-semibold text-primary-800">Propriedade não encontrada</h1>
           <Link href="/properties" className="mt-4 inline-block text-sm text-primary-700 hover:underline">
             Voltar para a lista
@@ -133,14 +133,14 @@ export default function EditPropertyPage(): React.ReactElement | null {
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
         <div className="mb-6">
           <Link href="/properties" className="text-sm text-primary-700 hover:underline">
             &larr; Propriedades
           </Link>
           <h1 className="mt-2 text-xl font-bold text-primary-800">{property.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-text-muted">
             Status: <strong>{property.status === 'active' ? 'Ativa' : 'Pendente'}</strong>
           </p>
         </div>

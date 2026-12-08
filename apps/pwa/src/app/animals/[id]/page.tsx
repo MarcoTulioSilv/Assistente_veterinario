@@ -128,7 +128,7 @@ export default function EditAnimalPage(): React.ReactElement | null {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
         <Spinner size="lg" />
       </main>
     );
@@ -136,8 +136,8 @@ export default function EditAnimalPage(): React.ReactElement | null {
 
   if (notFound || !animal) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt p-4">
+        <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 text-center shadow-card">
           <h1 className="text-lg font-semibold text-primary-800">Animal não encontrado</h1>
           <Link href="/animals" className="mt-4 inline-block text-sm text-primary-700 hover:underline">
             Voltar para a lista
@@ -153,14 +153,14 @@ export default function EditAnimalPage(): React.ReactElement | null {
     .map((p) => ({ value: p.id, label: p.name }));
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
         <div className="mb-6">
           <Link href="/animals" className="text-sm text-primary-700 hover:underline">
             &larr; Animais
           </Link>
           <h1 className="mt-2 text-xl font-bold text-primary-800">{animal.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-text-muted">
             Status: <strong>{animal.status === 'active' ? 'Ativo' : 'Pendente'}</strong>
             {' · '}
             {currentProperty ? currentProperty.name : 'sem propriedade'}
@@ -188,11 +188,11 @@ export default function EditAnimalPage(): React.ReactElement | null {
         />
 
         {transferOptions.length > 0 && (
-          <div className="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-6">
-            <span className="text-sm font-medium text-slate-700">
+          <div className="mt-6 flex flex-col gap-3 border-t border-border pt-6">
+            <span className="text-sm font-medium text-text-primary">
               Transferir para outra propriedade
             </span>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-text-muted">
               Diferente de editar os dados acima, isso fica registrado no histórico do animal (RN-010).
             </p>
             <Select
@@ -220,7 +220,7 @@ export default function EditAnimalPage(): React.ReactElement | null {
           </div>
         )}
 
-        <div className="mt-6 border-t border-slate-200 pt-6">
+        <div className="mt-6 border-t border-border pt-6">
           <Button type="button" variant="danger" loading={deleting} onClick={handleDelete} className="w-full">
             {deleting ? 'Removendo' : 'Remover animal'}
           </Button>

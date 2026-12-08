@@ -14,7 +14,7 @@ import type { PropertyFormValues } from '../schema';
 // direto -- só pode existir no client.
 const LocationPicker = dynamic(
   () => import('../map-config').then((m) => m.ActiveLocationPicker),
-  { ssr: false, loading: () => <div className="h-56 animate-pulse rounded-md bg-slate-100" /> },
+  { ssr: false, loading: () => <div className="h-56 animate-pulse rounded-md bg-brand-light" /> },
 );
 
 /** Converte '' (placeholder de "não preenchido" no formulário) para undefined. */
@@ -71,15 +71,15 @@ export default function NewPropertyPage(): React.ReactElement {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
         <Spinner size="lg" />
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-start justify-center bg-slate-50 p-4 py-10">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-start justify-center bg-surface-alt p-4 py-10">
+      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8 shadow-card">
         <div className="mb-6">
           <Link href="/properties" className="text-sm text-primary-700 hover:underline">
             &larr; Propriedades
@@ -104,21 +104,21 @@ export default function NewPropertyPage(): React.ReactElement {
           />
           {owners.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium text-slate-700">Proprietários vinculados</span>
-              <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border border-slate-300 p-2.5">
+              <span className="text-sm font-medium text-text-primary">Proprietários vinculados</span>
+              <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-md border border-border p-2.5">
                 {owners.map((owner) => (
-                  <label key={owner.id} className="flex items-center gap-2 text-sm text-slate-700">
+                  <label key={owner.id} className="flex items-center gap-2 text-sm text-text-primary">
                     <input
                       type="checkbox"
                       checked={ownerIds.includes(owner.id)}
                       onChange={() => toggleOwner(owner.id)}
-                      className="h-4 w-4 rounded border-slate-300 text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                      className="h-4 w-4 rounded border-border text-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                     />
                     {owner.fullName}
                   </label>
                 ))}
               </div>
-              <span className="text-sm text-slate-500">
+              <span className="text-sm text-text-muted">
                 Só pode ser definido na criação — não dá pra alterar depois.
               </span>
             </div>

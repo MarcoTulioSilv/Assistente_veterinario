@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Button, Modal } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { api, clearSession } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { useGeofenceWatcher } from '@/hooks/useGeofenceWatcher';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -28,7 +27,6 @@ const NAV_ITEMS = [
 export function AppHeader(): React.ReactElement {
   const pathname = usePathname();
   const router = useRouter();
-  const geofence = useGeofenceWatcher();
 
   function handleLogout(): void {
     // Não espera o resultado: sem rede, o usuário sai do mesmo jeito. O
@@ -40,26 +38,7 @@ export function AppHeader(): React.ReactElement {
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <Modal
-        open={geofence.askingConsent}
-        onClose={geofence.decline}
-        title="Avisar quando você estiver perto de uma propriedade?"
-      >
-        <p className="text-sm text-slate-600">
-          Com a localização ativada, a QuironEqui pode avisar quando você passar perto de uma
-          propriedade com atendimento pendente ou sem visita há muito tempo. A posição do seu
-          aparelho nunca é enviada ao servidor — só o aviso, quando você já está no local.
-        </p>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button type="button" variant="ghost" size="sm" onClick={geofence.decline}>
-            Agora não
-          </Button>
-          <Button type="button" size="sm" onClick={geofence.accept}>
-            Ativar
-          </Button>
-        </div>
-      </Modal>
+    <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <nav className="flex flex-wrap items-center gap-1">
           {NAV_ITEMS.map((item) => {
@@ -71,8 +50,8 @@ export function AppHeader(): React.ReactElement {
                 className={cn(
                   'rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
                   active
-                    ? 'bg-primary-50 text-primary-800'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+                    ? 'bg-brand-light text-brand-dark'
+                    : 'text-text-muted hover:bg-surface-alt hover:text-text-primary',
                 )}
               >
                 {item.label}
