@@ -6,12 +6,14 @@ import { GEOFENCE_LIMITS, type TenantProfile } from '@quironequine/shared-types'
 import { Button, Input, Spinner, useToast } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { api, ApiClientError, hasSession } from '@/lib/api';
+import { useGeofenceToggle } from '@/components/GeofenceProvider';
 
 type FieldErrors = Partial<Record<'radiusMeters' | 'noVisitDays', string>>;
 
 export default function SettingsPage(): React.ReactElement | null {
   const router = useRouter();
   const { toast } = useToast();
+  const geofenceToggle = useGeofenceToggle();
 
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<TenantProfile | null>(null);
@@ -89,7 +91,7 @@ export default function SettingsPage(): React.ReactElement | null {
 
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50">
+      <main className="flex min-h-screen items-center justify-center bg-surface-alt">
         <Spinner size="lg" />
       </main>
     );
@@ -98,15 +100,15 @@ export default function SettingsPage(): React.ReactElement | null {
   return (
     <>
       <AppHeader />
-      <main className="min-h-screen bg-slate-50 p-4 py-10">
+      <main className="min-h-screen bg-surface-alt p-4 py-10">
         <div className="mx-auto w-full max-w-sm">
           <h1 className="mb-6 text-xl font-bold text-primary-800">Configurações</h1>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-1 text-sm font-semibold text-slate-700">
+          <div className="rounded-lg border border-border bg-surface p-6 shadow-card">
+            <h2 className="mb-1 text-sm font-semibold text-text-primary">
               Avisos de proximidade (geofence)
             </h2>
-            <p className="mb-4 text-sm text-slate-500">
+            <p className="mb-4 text-sm text-text-muted">
               Avisa o veterinário quando o aparelho passa perto de uma propriedade com
               atendimento pendente ou sem visita há muito tempo.
             </p>
@@ -116,29 +118,42 @@ export default function SettingsPage(): React.ReactElement | null {
                 Disponível apenas no Plano Plus. Fale com o suporte para fazer o upgrade.
               </p>
             ) : (
-              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-                <Input
-                  label="Raio do geofence (m)"
-                  type="number"
-                  min={GEOFENCE_LIMITS.minRadiusMeters}
-                  max={GEOFENCE_LIMITS.maxRadiusMeters}
-                  value={radiusMeters}
-                  onChange={(e) => setRadiusMeters(e.target.value)}
-                  error={fieldErrors.radiusMeters}
-                />
-                <Input
-                  label="Avisar propriedade sem visita há (dias)"
-                  type="number"
-                  min={GEOFENCE_LIMITS.minNoVisitDays}
-                  max={GEOFENCE_LIMITS.maxNoVisitDays}
-                  value={noVisitDays}
-                  onChange={(e) => setNoVisitDays(e.target.value)}
-                  error={fieldErrors.noVisitDays}
-                />
-                <Button type="submit" loading={submitting} className="mt-2 w-full">
-                  {submitting ? 'Salvando' : 'Salvar'}
-                </Button>
-              </form>
+              <>
+                <label className="mb-4 flex items-center justify-between gap-3 text-sm">
+                  <span className="font-medium text-text-primary">
+                    Avisos de proximidade neste aparelho
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={geofenceToggle.active}
+                    onChange={(e) => geofenceToggle.setActive(e.target.checked)}
+                    className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-border transition-colors checked:bg-brand-dark"
+                  />
+                </label>
+                <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+                  <Input
+                    label="Raio do geofence (m)"
+                    type="number"
+                    min={GEOFENCE_LIMITS.minRadiusMeters}
+                    max={GEOFENCE_LIMITS.maxRadiusMeters}
+                    value={radiusMeters}
+                    onChange={(e) => setRadiusMeters(e.target.value)}
+                    error={fieldErrors.radiusMeters}
+                  />
+                  <Input
+                    label="Avisar propriedade sem visita há (dias)"
+                    type="number"
+                    min={GEOFENCE_LIMITS.minNoVisitDays}
+                    max={GEOFENCE_LIMITS.maxNoVisitDays}
+                    value={noVisitDays}
+                    onChange={(e) => setNoVisitDays(e.target.value)}
+                    error={fieldErrors.noVisitDays}
+                  />
+                  <Button type="submit" loading={submitting} className="mt-2 w-full">
+                    {submitting ? 'Salvando' : 'Salvar'}
+                  </Button>
+                </form>
+              </>
             )}
           </div>
         </div>

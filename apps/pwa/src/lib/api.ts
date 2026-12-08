@@ -60,6 +60,25 @@ function getToken(): string | null {
 }
 
 /**
+ * `sub` do access token, só pra separar estado local por usuário (ex.: as
+ * chaves do geofence no localStorage, pedido do Marco na review da #66 --
+ * num aparelho compartilhado, o consentimento de um vet não pode valer para
+ * o próximo que logar). Não verifica a assinatura -- não precisa, só lê um
+ * campo de um token que o próprio navegador já confia (veio do nosso login).
+ */
+export function getUserId(): string | null {
+  const token = getToken();
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown };
+    return typeof json.sub === 'string' ? json.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Persiste a sessão após login/renovação. O refresh token nunca passa por
  * aqui -- desde a auditoria de 06/11/2026, ele vive só no cookie HttpOnly
  * `qe_refresh` (Path=/api/v1/auth), que este módulo não lê nem escreve.
