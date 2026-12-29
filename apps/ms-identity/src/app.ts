@@ -3,6 +3,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import {
   traceMiddleware,
   authMiddleware,
+  requireServiceToken,
   errorHandler,
   notFoundHandler,
   AppError,
@@ -16,6 +17,7 @@ import { propertyRouter } from './controllers/property.controller';
 import { animalRouter } from './controllers/animal.controller';
 import { uploadRouter } from './controllers/upload.controller';
 import { geoRouter } from './controllers/geo.controller';
+import { recipientRouter } from './controllers/recipient.controller';
 
 /** `<tenantId>/<pasta>/<arquivo>`, sem nada que suba de diretório. */
 const UPLOAD_KEY_RE = /^[0-9a-f-]{36}\/[a-z0-9_-]+\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/i;
@@ -54,6 +56,13 @@ export function createApp(): Express {
   // assinatura válida e no prazo, 404 — igual a arquivo inexistente.
   // Escrita (POST, uploadRouter abaixo) continua exigindo o JWT.
   app.use('/uploads', requireSignedUpload, express.static(path.join(__dirname, '../uploads'), { index: false }));
+
+  // Rota INTERNA (ADR-007): autenticação de serviço (requireServiceToken),
+  // não de usuário -- por isso vem antes do authMiddleware, e não depois.
+  // Chamada só pelo MS5 (diretório de destinatários); o BFF não encaminha
+  // `/internal`, então isto nunca é alcançável a partir do navegador mesmo
+  // se alguém esquecer de bloquear lá.
+  app.use('/internal', requireServiceToken, recipientRouter);
 
   // Rotas protegidas — exigem JWT válido
   app.use(authMiddleware);
