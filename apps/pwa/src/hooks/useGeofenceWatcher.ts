@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Property } from '@quironequine/shared-types';
-import { api, hasSession } from '@/lib/api';
+import { api, hasSession, onSessionChange } from '@/lib/api';
 import {
   getGeofenceConsent,
   hasHitToday,
@@ -15,6 +15,14 @@ const REFRESH_MS = 15 * 60 * 1000;
 const PROPERTIES_PAGE_LIMIT = 100;
 /** Salvaguarda contra loop infinito se a paginação vier inconsistente -- nunca deveria chegar aqui. */
 const MAX_PROPERTY_PAGES = 50;
+/**
+ * Intervalo mínimo entre tentativas de `POST /geofence/hits` pra uma mesma
+ * propriedade depois de uma falha (review da #66, 2ª rodada, menor): sem
+ * isso, parado dentro do raio com o plano rebaixado (403) ou o servidor fora
+ * (5xx), cada leitura de posição tentava de novo -- uma por segundo, com o
+ * GPS de alta frequência.
+ */
+const HIT_RETRY_BACKOFF_MS = 5 * 60 * 1000;
 
 interface TargetWithCoords {
   propertyId: string;
@@ -65,6 +73,8 @@ export function useGeofenceWatcher(): GeofenceWatcherState {
   const watchIdRef = useRef<number | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inFlightRef = useRef<Set<string>>(new Set());
+  /** Carimbo da última falha por propriedade -- ver HIT_RETRY_BACKOFF_MS. */
+  const lastFailureRef = useRef<Map<string, number>>(new Map());
   const targetsRef = useRef<{ radiusMeters: number; items: TargetWithCoords[] }>({
     radiusMeters: 2000,
     items: [],
@@ -94,8 +104,11 @@ export function useGeofenceWatcher(): GeofenceWatcherState {
 
   function handlePosition(position: GeolocationPosition): void {
     const { radiusMeters, items } = targetsRef.current;
+    const now = Date.now();
     for (const target of items) {
       if (hasHitToday(target.propertyId) || inFlightRef.current.has(target.propertyId)) continue;
+      const lastFailure = lastFailureRef.current.get(target.propertyId);
+      if (lastFailure !== undefined && now - lastFailure < HIT_RETRY_BACKOFF_MS) continue;
       const distance = haversineMeters(
         { lat: position.coords.latitude, lng: position.coords.longitude },
         { lat: target.lat, lng: target.lng },
@@ -107,8 +120,13 @@ export function useGeofenceWatcher(): GeofenceWatcherState {
           // Só marca "avisado hoje" depois do sucesso -- se o POST falhar
           // (sem sinal, comum em fazenda), a próxima posição tenta de novo
           // no resto do dia, em vez de ficar "avisado" sem ter avisado nada.
-          .then(() => markHitToday(target.propertyId))
-          .catch(() => undefined)
+          .then(() => {
+            markHitToday(target.propertyId);
+            lastFailureRef.current.delete(target.propertyId);
+          })
+          // Backoff antes da próxima tentativa (403 de plano rebaixado, 5xx
+          // do servidor) -- sem rajada a cada leitura de posição.
+          .catch(() => lastFailureRef.current.set(target.propertyId, Date.now()))
           .finally(() => inFlightRef.current.delete(target.propertyId));
       }
     }
@@ -144,29 +162,48 @@ export function useGeofenceWatcher(): GeofenceWatcherState {
   }
 
   useEffect(() => {
-    if (!hasSession()) return;
     let cancelled = false;
+    // Conta a geração atual de evaluate(): se a sessão mudar de novo (outro
+    // login) antes do getMe() da geração anterior responder, a resposta
+    // atrasada não pode decidir nada -- ela é de outro usuário.
+    let generation = 0;
 
-    api.tenants
-      .getMe()
-      .then((profile) => {
-        if (cancelled || profile.plan !== 'plus') return;
+    function evaluate(): void {
+      const myGeneration = ++generation;
+      stopAll();
+      setAskingConsent(false);
+      if (!hasSession()) return;
 
-        const consent = getGeofenceConsent();
-        if (consent === 'declined') return;
-        if (consent !== 'accepted') {
-          setAskingConsent(true);
-          return;
-        }
-        begin();
-      })
-      .catch(() => undefined);
+      api.tenants
+        .getMe()
+        .then((profile) => {
+          if (cancelled || myGeneration !== generation || profile.plan !== 'plus') return;
+
+          const consent = getGeofenceConsent();
+          if (consent === 'declined') return;
+          if (consent !== 'accepted') {
+            setAskingConsent(true);
+            return;
+          }
+          begin();
+        })
+        .catch(() => undefined);
+    }
+
+    evaluate();
+    // `qe-session` dispara só em login/logout reais (api.ts), nunca numa
+    // renovação comum de token -- review da #66, 2ª rodada: o provider vive
+    // uma vez no layout raiz, que não remonta em `router.replace` depois do
+    // login nem no logout, então o efeito (que só rodava em `[]`) nunca via
+    // a sessão nova entrar nem a antiga sair (watcher ficava lendo posição
+    // e chamando /geofence/hits sem ninguém logado, com 401).
+    const unsubscribe = onSessionChange(evaluate);
 
     return () => {
       cancelled = true;
+      unsubscribe();
       stopAll();
     };
-    // Roda uma vez por sessão autenticada -- não depende de props/estado externo.
   }, []);
 
   function accept(): void {

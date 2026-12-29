@@ -33,3 +33,6 @@ export type { SpinnerProps } from './Spinner';
 
 export { ToastProvider, useToast } from './Toast';
 export type { ToastOptions, ToastVariant } from './Toast';
+
+export { Switch } from './Switch';
+export type { SwitchProps } from './Switch';

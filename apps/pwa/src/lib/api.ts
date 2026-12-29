@@ -82,20 +82,48 @@ export function getUserId(): string | null {
  * Persiste a sessão após login/renovação. O refresh token nunca passa por
  * aqui -- desde a auditoria de 06/11/2026, ele vive só no cookie HttpOnly
  * `qe_refresh` (Path=/api/v1/auth), que este módulo não lê nem escreve.
+ *
+ * Dispara `qe-session` só quando o usuário muda (login novo, inclusive após
+ * logout) -- review da #66, 2ª rodada: o `GeofenceProvider` vive uma vez no
+ * layout raiz, que não remonta na navegação client-side (`router.replace`),
+ * então ele precisa de um sinal explícito pra saber que a sessão mudou. Uma
+ * renovação normal de token (mesmo usuário, a cada ~15 min) NÃO dispara --
+ * reiniciaria o watcher sem necessidade.
  */
 export function setSession(session: Pick<AuthSession, 'accessToken'>): void {
+  const previousUserId = getUserId();
   sessionStorage.setItem('accessToken', session.accessToken);
+  if (getUserId() !== previousUserId) dispatchSessionChange();
 }
 
 export function clearSession(): void {
+  const hadSession = hasSession();
   sessionStorage.removeItem('accessToken');
   sessionStorage.removeItem('refreshToken'); // limpa resíduo de sessões antigas (pré-cookie)
   void clearApiCache();
+  if (hadSession) dispatchSessionChange();
 }
 
 /** Usado por telas protegidas para redirecionar a /login sem sessão. */
 export function hasSession(): boolean {
   return getToken() !== null;
+}
+
+const SESSION_EVENT = 'qe-session';
+
+function dispatchSessionChange(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(SESSION_EVENT));
+}
+
+/**
+ * Assina mudanças reais de sessão (login/logout/troca de usuário). Devolve a
+ * função de cancelamento, pra usar direto no cleanup de um `useEffect`.
+ */
+export function onSessionChange(listener: () => void): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  window.addEventListener(SESSION_EVENT, listener);
+  return () => window.removeEventListener(SESSION_EVENT, listener);
 }
 
 export class ApiClientError extends Error {

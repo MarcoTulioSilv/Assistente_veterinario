@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { GEOFENCE_LIMITS, type TenantProfile } from '@quironequine/shared-types';
-import { Button, Input, Spinner, useToast } from '@/components/ui';
+import { Button, Input, Spinner, Switch, useToast } from '@/components/ui';
 import { AppHeader } from '@/components/AppHeader';
 import { api, ApiClientError, hasSession } from '@/lib/api';
 import { useGeofenceToggle } from '@/components/GeofenceProvider';
@@ -119,17 +119,13 @@ export default function SettingsPage(): React.ReactElement | null {
               </p>
             ) : (
               <>
-                <label className="mb-4 flex items-center justify-between gap-3 text-sm">
-                  <span className="font-medium text-text-primary">
-                    Avisos de proximidade neste aparelho
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={geofenceToggle.active}
-                    onChange={(e) => geofenceToggle.setActive(e.target.checked)}
-                    className="h-5 w-9 cursor-pointer appearance-none rounded-full bg-border transition-colors checked:bg-brand-dark"
-                  />
-                </label>
+                <Switch
+                  label="Avisos de proximidade neste aparelho"
+                  checked={geofenceToggle.active}
+                  onChange={(e) => geofenceToggle.setActive(e.target.checked)}
+                  className="mb-4"
+                />
+
                 <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                   <Input
                     label="Raio do geofence (m)"
