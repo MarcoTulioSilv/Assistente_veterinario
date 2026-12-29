@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { href: '/appointments', label: 'Atendimentos' },
   { href: '/inventory', label: 'Estoque' },
   { href: '/profile', label: 'Meu perfil' },
+  { href: '/settings', label: 'Configurações' },
 ];
 
 /**

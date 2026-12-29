@@ -30,6 +30,9 @@ import type {
   Vaccination,
   CreateVaccinationDto,
   VaccineBooster,
+  GeofenceSettings,
+  GeofenceTargets,
+  GeofenceHitResult,
 } from '@quironequine/shared-types';
 
 const BASE_URL = process.env['NEXT_PUBLIC_BFF_URL'] ?? 'http://localhost:3000/api/v1';
@@ -57,23 +60,70 @@ function getToken(): string | null {
 }
 
 /**
+ * `sub` do access token, só pra separar estado local por usuário (ex.: as
+ * chaves do geofence no localStorage, pedido do Marco na review da #66 --
+ * num aparelho compartilhado, o consentimento de um vet não pode valer para
+ * o próximo que logar). Não verifica a assinatura -- não precisa, só lê um
+ * campo de um token que o próprio navegador já confia (veio do nosso login).
+ */
+export function getUserId(): string | null {
+  const token = getToken();
+  const payload = token?.split('.')[1];
+  if (!payload) return null;
+  try {
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as { sub?: unknown };
+    return typeof json.sub === 'string' ? json.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Persiste a sessão após login/renovação. O refresh token nunca passa por
  * aqui -- desde a auditoria de 06/11/2026, ele vive só no cookie HttpOnly
  * `qe_refresh` (Path=/api/v1/auth), que este módulo não lê nem escreve.
+ *
+ * Dispara `qe-session` só quando o usuário muda (login novo, inclusive após
+ * logout) -- review da #66, 2ª rodada: o `GeofenceProvider` vive uma vez no
+ * layout raiz, que não remonta na navegação client-side (`router.replace`),
+ * então ele precisa de um sinal explícito pra saber que a sessão mudou. Uma
+ * renovação normal de token (mesmo usuário, a cada ~15 min) NÃO dispara --
+ * reiniciaria o watcher sem necessidade.
  */
 export function setSession(session: Pick<AuthSession, 'accessToken'>): void {
+  const previousUserId = getUserId();
   sessionStorage.setItem('accessToken', session.accessToken);
+  if (getUserId() !== previousUserId) dispatchSessionChange();
 }
 
 export function clearSession(): void {
+  const hadSession = hasSession();
   sessionStorage.removeItem('accessToken');
   sessionStorage.removeItem('refreshToken'); // limpa resíduo de sessões antigas (pré-cookie)
   void clearApiCache();
+  if (hadSession) dispatchSessionChange();
 }
 
 /** Usado por telas protegidas para redirecionar a /login sem sessão. */
 export function hasSession(): boolean {
   return getToken() !== null;
+}
+
+const SESSION_EVENT = 'qe-session';
+
+function dispatchSessionChange(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(SESSION_EVENT));
+}
+
+/**
+ * Assina mudanças reais de sessão (login/logout/troca de usuário). Devolve a
+ * função de cancelamento, pra usar direto no cleanup de um `useEffect`.
+ */
+export function onSessionChange(listener: () => void): () => void {
+  if (typeof window === 'undefined') return () => undefined;
+  window.addEventListener(SESSION_EVENT, listener);
+  return () => window.removeEventListener(SESSION_EVENT, listener);
 }
 
 export class ApiClientError extends Error {
@@ -332,5 +382,15 @@ export const api = {
     create: (data: CreateVaccinationDto) =>
       request<Vaccination>('/vaccinations', { method: 'POST', body: JSON.stringify(data) }),
     remove: (id: string) => request<void>(`/vaccinations/${id}`, { method: 'DELETE' }),
+  },
+  geofence: {
+    getSettings: () => request<GeofenceSettings>('/geofence/settings'),
+    updateSettings: (data: Partial<GeofenceSettings>) =>
+      request<GeofenceSettings>('/geofence/settings', { method: 'PUT', body: JSON.stringify(data) }),
+    targets: () => request<GeofenceTargets>('/geofence/targets'),
+    // Nunca manda latitude/longitude -- só o id da propriedade em que o
+    // aparelho entrou no raio (a distância é calculada no cliente).
+    hit: (propertyId: string) =>
+      request<GeofenceHitResult>('/geofence/hits', { method: 'POST', body: JSON.stringify({ propertyId }) }),
   },
 };
